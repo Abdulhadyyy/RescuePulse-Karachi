@@ -1,0 +1,51 @@
+{
+  "description": "Synthetic Karachi-inspired geometry, traffic and wet-weather values. Fictional ERs and crews. Simulation only.",
+  "node_columns": ["id","lat","lon","landmark","road_direction","er_gate"],
+  "edge_columns": ["source","destination","minutes","closed_optional"],
+  "traffic_multiplier": 1.4,
+  "wet_weather_multiplier": 1.7,
+  "services": ["TRAUMA_ICU"],
+  "hospitals": [
+    {"hospital_id":"ER_A","gate":"GA","service":"TRAUMA_ICU","staffed_slots":1},
+    {"hospital_id":"ER_B","gate":"GB","service":"TRAUMA_ICU","staffed_slots":2}
+  ],
+  "crews": {"CREW_1":"J01","CREW_2":"J12","CREW_3":"J17"},
+  "nodes": [
+    ["J01",24.900,67.080,"NIPA approach","E",null],
+    ["J02",24.900,67.090,"University link","E",null],
+    ["J03",24.900,67.100,"Gulshan market","N",null],
+    ["J04",24.900,67.110,"Mosamiat link","E",null],
+    ["J05",24.900,67.120,"Safoora turn","N",null],
+    ["J06",24.910,67.120,"East service road","W",null],
+    ["J07",24.910,67.110,"Library junction","W",null],
+    ["J08",24.910,67.100,"Campus crossing","W",null],
+    ["J09",24.910,67.090,"Block 7 link","W",null],
+    ["J10",24.910,67.080,"Gulshan bridge","N",null],
+    ["J11",24.920,67.080,"North ramp","E",null],
+    ["J12",24.920,67.090,"Maskan approach","E",null],
+    ["J13",24.920,67.100,"Abid Town link","E",null],
+    ["J14",24.920,67.110,"Park gate","E",null],
+    ["J15",24.920,67.120,"East roundabout","N",null],
+    ["J16",24.930,67.120,"Northern bypass link","W",null],
+    ["J17",24.930,67.110,"Depot road","W",null],
+    ["J18",24.930,67.100,"Water pump link","W",null],
+    ["J19",24.930,67.090,"North market","W",null],
+    ["J20",24.930,67.080,"West connector","S",null],
+    ["GA",24.900,67.101,"ER A ambulance entrance","E","ER_A"],
+    ["GB",24.930,67.109,"ER B ambulance entrance","W","ER_B"]
+  ],
+  "edges": [
+    ["J01","J02",3],["J02","J03",2],["J03","J04",3],["J04","J05",2],
+    ["J05","J06",3],["J06","J07",2],["J07","J08",3],["J08","J09",2],
+    ["J09","J10",3],["J10","J11",2],["J11","J12",3],["J12","J13",2],
+    ["J13","J14",3],["J14","J15",2],["J15","J16",3],["J16","J17",2],
+    ["J17","J18",3],["J18","J19",2],["J19","J20",2],["J20","J11",3],
+    ["J11","J10",3],["J10","J01",3],["J03","J08",2],["J08","J03",2],
+    ["J08","J13",3],["J13","J08",3],["J14","J17",3],["J18","J13",2],
+    ["J03","GA",0.5],["GA","J03",0.5],["J17","GB",0.5],["GB","J17",0.5]
+  ],
+  "scenarios": {
+    "blocked": [["J03","GA",0.5,true]],
+    "bound_violation": [["J01","J02",0.1]]
+  }
+}
