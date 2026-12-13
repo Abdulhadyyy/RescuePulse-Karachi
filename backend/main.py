@@ -341,10 +341,28 @@ def token(req):
 
 
 def create_app(database_url=None,*,clock=time.time,background=True,seed=None):
+    cloud = os.getenv("VERCEL") == "1" and database_url is None
+    fallback = ("sqlite:////tmp/rescuepulse_v3.db" if cloud
+                else "sqlite:///./rescuepulse_v3.db")
+    url = database_url or os.getenv("DATABASE_URL") or fallback
+    if cloud and url.startswith("sqlite"):
+        url = fallback
+    init_lock = threading.Lock()
+
+    def initialize(app):
+        with init_lock:
+            if not hasattr(app.state, "store"):
+                store = Store(url, clock, seed)
+                store.init()
+                app.state.store = store
+
     @asynccontextmanager
     async def lifespan(app):
-        store=Store(database_url or os.getenv("DATABASE_URL") or "sqlite:///./rescuepulse_v3.db",clock,seed)
-        app.state.store=store
+        if cloud:
+            yield
+            return
+        store = Store(url, clock, seed)
+        app.state.store = store
         stop=asyncio.Event()
         async def worker():
             while not stop.is_set():
@@ -371,6 +389,8 @@ def create_app(database_url=None,*,clock=time.time,background=True,seed=None):
         allow_methods=["GET","POST"],allow_headers=["Authorization","Content-Type","Idempotency-Key","X-Visitor","X-Scope"])
     @app.middleware("http")
     async def headers(req,call_next):
+        if cloud and not hasattr(app.state, "store"):
+            await run_in_threadpool(initialize, app)
         res=await call_next(req)
         res.headers["Cache-Control"]="no-store"
         res.headers["X-Content-Type-Options"]="nosniff"

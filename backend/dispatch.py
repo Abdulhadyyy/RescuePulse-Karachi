@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from ai_core import astar
 from dsa_core import IndexedMinHeap, load_graph
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "data" / "karachi_synthetic.json"
 DATA = json.loads(SOURCE.read_text(encoding="utf-8"))
 G = load_graph(SOURCE).snapshot()
